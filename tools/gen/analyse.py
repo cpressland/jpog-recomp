@@ -89,6 +89,12 @@ def analyse(game, work, module):
                 seeds.append({'address': fn, 'from': va})
                 known.add(fn)
                 added_xc += 1
+        # Known _atexit destructor (pushed at 0x00612C73) misaligned by padding at 0x00612C8A.
+        for fn, src_va in ((0x00612C90, 0x00612C73),):
+            if fn not in known:
+                seeds.append({'address': fn, 'from': src_va})
+                known.add(fn)
+                added_xc += 1
         if added_xc:
             with open(seeds_path, 'w') as f:
                 json.dump(seeds, f, indent=2)

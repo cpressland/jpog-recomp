@@ -111,14 +111,15 @@ PATCHES = {
     },
     'pguirenderer': {
         # PGUITRDisplayContext::BeginScene: unstretch 2D menus/HUD on widescreen
-        # by using square pixels (scaleX = scaleY) and centering the 640x480 GUI
-        # horizontally (cx = 0.5 * (scaleX - scaleY) * 640).
-        0x01A01316: '{ float _sx = *(float*)ADDR(esp + 0x8), _sy = *(float*)ADDR(esp + 0xC); if (_sy > 0.0f && _sx > _sy) { *(float*)ADDR(esp + 0x0) = 0.5f * (_sx - _sy) * 640.0f; *(float*)ADDR(esp + 0x8) = _sy; } }',
+        # by using square pixels (scaleX = scaleY) and centering the 4:3 GUI
+        # horizontally using the actual viewport dimensions.
+        0x01A01316: '{ extern void jpog_ws_gui_center_x(float*, float*, float); jpog_ws_gui_center_x((float*)ADDR(esp + 0x0), (float*)ADDR(esp + 0x8), *(float*)ADDR(esp + 0xC)); }',
     },
     'tgui': {
         # TGUIScreen::SetPointerPosition: allow the cursor to travel into the
-        # widescreen left/right wings so the player can click anywhere in the 3D park.
-        0x0141400D: '{ extern int32_t jpog_ws_clamp_gui_x(int32_t, int32_t); eax = (uint32_t)jpog_ws_clamp_gui_x((int32_t)MEM32(esp + 0x18), (int32_t)(int16_t)MEM16(ecx + 0x70)); }',
+        # widescreen left/right wings so the player can click and edge-scroll
+        # anywhere across the full viewport.
+        0x0141400D: '{ extern int32_t jpog_ws_clamp_gui_x(int32_t, int32_t, int32_t); eax = (uint32_t)jpog_ws_clamp_gui_x((int32_t)MEM32(esp + 0x18), (int32_t)(int16_t)MEM16(ecx + 0x70), (int32_t)(int16_t)MEM16(ecx + 0x72)); }',
     },
 }
 

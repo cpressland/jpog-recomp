@@ -105,16 +105,30 @@ void jpog_game_on_present(void) {
 
 void jpog_game_on_update(void) {}
 
-/* Clamp TGUIScreen pointer X to the full viewport width in virtual 640x480 GUI
- * coordinates when the 2D GUI is centered at 1:1 square pixels on widescreen. */
-int32_t jpog_ws_clamp_gui_x(int32_t x, int32_t gui_w) {
+/* Center 1:1 square-pixel 2D GUI horizontally on widescreen viewports (W/H > 4/3).
+ * Uses the actual D3D8 viewport size so both 640x480 and 800x600 virtual GUI
+ * coordinate systems center accurately. */
+void jpog_ws_gui_center_x(float *ox, float *sx, float sy) {
+    if (sy <= 0.0f || *sx <= sy) return;
+    uint32_t w, h;
+    jpog_d3d8_size(&w, &h);
+    if (h > 0 && w * 3u > h * 4u) {
+        *ox = 0.5f * ((float)w - (float)h * (4.0f / 3.0f));
+        *sx = sy;
+    }
+}
+
+/* Clamp TGUIScreen pointer X to the full viewport width in virtual GUI
+ * coordinates (640x480 or 800x600) when the 2D GUI is centered at 1:1 square
+ * pixels on widescreen. */
+int32_t jpog_ws_clamp_gui_x(int32_t x, int32_t gui_w, int32_t gui_h) {
     uint32_t w, h;
     jpog_d3d8_size(&w, &h);
     int32_t pad = 0;
-    if (h > 0 && w * 3u > h * 4u) {
-        double sy = (double)h / 480.0;
+    if (h > 0 && gui_w > 0 && gui_h > 0 && w * (uint32_t)gui_h > h * (uint32_t)gui_w) {
+        double sy = (double)h / (double)gui_h;
         double cx = 0.5 * ((double)w - (double)gui_w * sy);
-        pad = (int32_t)(cx / sy);
+        pad = (int32_t)(cx / sy + 0.5);
     }
     int32_t lo = -pad;
     int32_t hi = gui_w - 1 + pad;
