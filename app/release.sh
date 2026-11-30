@@ -27,7 +27,17 @@ ditto -c -k --sequesterRsrc --keepParent "$APP" "$R/$NAME-$VERSION.zip"
 stage=$(mktemp -d)
 ditto "$APP" "$stage/Jurassic Park Operation Genesis.app"
 ln -s /Applications "$stage/Applications"
-hdiutil create -quiet -volname "Jurassic Park Operation Genesis" -srcfolder "$stage" -fs APFS -format ULMO "$R/$NAME-$VERSION.dmg"
+dmg_ok=0
+for try in 1 2 3 4 5; do
+    rm -f "$R/$NAME-$VERSION.dmg"
+    if hdiutil create -volname "Jurassic Park Operation Genesis" -srcfolder "$stage" -fs APFS -format ULMO "$R/$NAME-$VERSION.dmg"; then
+        dmg_ok=1
+        break
+    fi
+    echo "hdiutil create failed (attempt $try/5); retrying in 5s..." >&2
+    sleep 5
+done
+[ "$dmg_ok" = 1 ] || exit 1
 rm -rf "$stage"
 # Names that stay put, for releases/latest/download/... links.
 cp "$R/$NAME-$VERSION.zip" "$R/$NAME.zip"
