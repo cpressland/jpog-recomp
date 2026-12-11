@@ -25,7 +25,7 @@
  * wrote and whatever follows (pcrecomp's d3d_vulkan.c does the same).
  *
  * Shaders are dxso.c's GLSL, compiled to SPIR-V as they come by shaderc
- * (libshaderc_shared.so.1), once each (a ps_1_x once for each kind of
+ * (libshaderc_shared.so.1, or Debian's libshaderc.so.1), once each (a ps_1_x once for each kind of
  * texture it is used with). Draws with no vertex or pixel shader (fixed
  * function) are counted and skipped, as on the Mac.
  *
@@ -758,9 +758,11 @@ static int pick_device(void) {
     return best;
 }
 static int start_shaderc(void) {
-    g_sclib = dlopen("libshaderc_shared.so.1", RTLD_NOW | RTLD_LOCAL);
-    if (!g_sclib) g_sclib = dlopen("libshaderc_shared.so", RTLD_NOW | RTLD_LOCAL);
-    if (!g_sclib) { fprintf(stderr, "[vulkan] no shaderc (libshaderc_shared.so.1) for the game's shaders\n"); return -1; }
+    /* shaderc's own name (and the Flatpak runtime's), then Debian and
+     * Ubuntu's, which package it as libshaderc.so.1 */
+    static const char *const names[] = { "libshaderc_shared.so.1", "libshaderc_shared.so", "libshaderc.so.1", "libshaderc.so" };
+    for (size_t i = 0; !g_sclib && i < sizeof names / sizeof *names; i++) g_sclib = dlopen(names[i], RTLD_NOW | RTLD_LOCAL);
+    if (!g_sclib) { fprintf(stderr, "[vulkan] no shaderc (libshaderc_shared.so.1 or libshaderc.so.1) for the game's shaders\n"); return -1; }
 #define SCF(field, name) if (!(*(void **)&SC.field = dlsym(g_sclib, "shaderc_" name))) { fprintf(stderr, "[vulkan] shaderc lacks %s\n", name); return -1; }
     SCF(compiler_initialize, "compiler_initialize")
     SCF(compile_options_initialize, "compile_options_initialize")
