@@ -1,5 +1,9 @@
 # The pcrecomp a release builds with (.github/workflows/release.yml and the
-# Linux builds): cpressland/pcrecomp at the commit this project was built on
-# (docs/patches/*.patch are applied automatically by tools/install/install.py).
+# Linux builds): cpressland/pcrecomp's branch jpog, upstream main (a23ba8b,
+# 2026-12-07) with the topic branches upstream has not merged yet (each off
+# upstream main): cncr's (eh32, VC6 _EH_prolog frames, static TLS, the screen
+# flip, system d3d8/dinput8, SetThreadName, 24-bit DCs, the audio tap) and
+# win32hle-dinput8-devices (DirectInput 8's device types, which Toshi's input
+# needs to find the mouse).
 repository=cpressland/pcrecomp
-ref=b7f76500c375ac5f0acad8f0657cc22f506d6257
+ref=86d67f52f00498e47f64efc7f2ba579b886e179d
