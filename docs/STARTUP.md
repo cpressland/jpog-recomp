@@ -130,8 +130,6 @@ check]**:
 - `__CxxFrameHandler` and `_except_handler3` abort if reached as functions
   (`msvcrt.c`); `win32hle_eh32` does the unwinding. `HLE_TRACE_EH=1` first.
 - `SuspendThread` and `TerminateThread` fail (`shims.c`).
-- The mouse needs `docs/patches/pcrecomp-dinput-axismode.patch` until
-  sp00nznet/pcrecomp#198 lands and `app/pcrecomp.lock` moves.
 - `JPOG_CPU=x87` reports a CPU without SSE, to rule out a lifted SSE path.
 
 ## 5. Done when

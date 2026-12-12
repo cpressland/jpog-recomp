@@ -67,7 +67,7 @@ DOWNLOAD_BASE = os.environ.get('JPOG_DOWNLOAD_BASE', 'https://files.cpressland.i
 DOWNLOADS = (('disc image', 'jurassic_park_operation_genesis.iso', ISO_MD5, 'iso'),)
 
 # What the build needs of each tree: what the app carries, and what is staged.
-SOURCES = {'jpog': ('CMakeLists.txt', 'run_lift.py', 'src/host', 'tools', 'docs/patches'),
+SOURCES = {'jpog': ('CMakeLists.txt', 'run_lift.py', 'src/host', 'tools'),
            'pcrecomp': ('runtime', 'tools', 'LICENSE')}
 SDL_FRAMEWORKS = ('SDL2.framework', 'SDL2_ttf.framework')
 
@@ -145,56 +145,6 @@ def sync(src, rels, dst):
             shutil.copymode(sp, dp)
             changed += 1
     return changed
-
-
-def patch_pcrecomp_dinput(pc_dir):
-    """Apply JPOG's two DirectInput fixes (docs/patches/) to pcrecomp's dinput.c
-    if not already present. Pure Python so no git/patch binary is needed."""
-    path = os.path.join(pc_dir, 'runtime', 'win32hle', 'dinput.c')
-    if not os.path.isfile(path):
-        return
-    with open(path, 'r', encoding='utf-8') as f:
-        text = f.read()
-    orig = text
-    # 1. DIPROP_AXISMODE: ABS is 0, REL is 1 (pcrecomp-dinput-axismode.patch)
-    text = text.replace(
-        'if (id == 2) { MEM32(h + 16) = (uint32_t)d->absolute; RET(DI_OK, 3); }   /* DIPROP_AXISMODE */',
-        'if (id == 2) { MEM32(h + 16) = !d->absolute; RET(DI_OK, 3); }   /* DIPROP_AXISMODE: ABS 0, REL 1 */',
-    )
-    text = text.replace(
-        'else if (id == 2) d->absolute = MEM32(h + 16) == 1, relative();   /* DIPROPAXISMODE_ABS */',
-        'else if (id == 2) d->absolute = MEM32(h + 16) == 0, relative();   /* DIPROPAXISMODE_ABS 0, _REL 1 */',
-    )
-    # 2. Acquire/Unacquire return DI_NOEFFECT (S_FALSE = 1) on no-op (pcrecomp-dinput-acquire-noeffect.patch)
-    old_acq = (
-        'static void dv_Acquire(void) {\n'
-        '    dev_t_ *d = DEV(A32(0));\n'
-        '    if (!d->acquired) baseline(d), d->acquired = 1;\n'
-        '    relative();\n'
-        '    RET(DI_OK, 1);\n'
-        '}\n'
-        'static void dv_Unacquire(void) { DEV(A32(0))->acquired = 0; relative(); RET(DI_OK, 1); }'
-    )
-    new_acq = (
-        'static void dv_Acquire(void) {\n'
-        '    dev_t_ *d = DEV(A32(0));\n'
-        '    int was = d->acquired;\n'
-        '    if (!was) baseline(d), d->acquired = 1;\n'
-        '    relative();\n'
-        '    RET(was ? 1u : DI_OK, 1);                            /* S_FALSE (DI_NOEFFECT) if already acquired */\n'
-        '}\n'
-        'static void dv_Unacquire(void) {\n'
-        '    dev_t_ *d = DEV(A32(0));\n'
-        '    int was = d->acquired;\n'
-        '    d->acquired = 0;\n'
-        '    relative();\n'
-        '    RET(was ? DI_OK : 1u, 1);                            /* S_FALSE (DI_NOEFFECT) if already unacquired */\n'
-        '}'
-    )
-    text = text.replace(old_acq, new_acq)
-    if text != orig:
-        with open(path, 'w', encoding='utf-8') as f:
-            f.write(text)
 
 
 def find_pcrecomp(given):
@@ -321,7 +271,6 @@ class Install:
                              os.path.join(tools, 'disasm'), os.path.join(REPO, 'tools', 'gen'))
         lift = tree_hash(os.path.join(tools, 'lift'), os.path.join(REPO, 'run_lift.py'))
         host = tree_hash(os.path.join(REPO, 'CMakeLists.txt'), os.path.join(REPO, 'src', 'host'),
-                         os.path.join(REPO, 'docs', 'patches'),
                          os.path.join(self.pcrecomp, 'runtime'),
                          *(os.path.join(self.a.sdl_frameworks, f) for f in SDL_FRAMEWORKS if self.a.sdl_frameworks),
                          *(p for p in (self.a.ffmpeg, self.a.vorbis) if p))
@@ -373,7 +322,6 @@ class Install:
     def stage(self):
         """The sources, and bundled libraries, copied to where the build always finds them."""
         n = sync(REPO, SOURCES['jpog'], self.jpog_src) + sync(self.pcrecomp, SOURCES['pcrecomp'], self.pc_src)
-        patch_pcrecomp_dinput(self.pc_src)
         for f in SDL_FRAMEWORKS if self.sdl else ():
             src, dst = os.path.join(self.a.sdl_frameworks, f), os.path.join(self.sdl, f)
             if not os.path.isdir(dst) or tree_hash(src) != tree_hash(dst):
@@ -581,7 +529,6 @@ def export(out, pcrecomp):
     pc_out = os.path.join(out, 'pcrecomp')
     n = sync(REPO, SOURCES['jpog'], os.path.join(out, 'jpog')) + \
         sync(find_pcrecomp(pcrecomp), SOURCES['pcrecomp'], pc_out)
-    patch_pcrecomp_dinput(pc_out)
     say(f'{n} files to {out}')
 
 

@@ -82,8 +82,6 @@ build-dlls/jpog --game GAME --gui AParkFinanceDialog --locale German --windowed
 python3 tools/test/gui.py build-dlls/jpog GAME --locales     # all 134, headless
 ```
 
-The mouse needs `docs/patches/pcrecomp-dinput-axismode.patch` on pcrecomp
-(DirectInput's relative axes); without it the pointer runs away.
 `JPOG_GUI_MOUSE=x,y[,1]` puts the pointer there (and presses) without one.
 
 A sound or a piece of music, through `fmod.dll`'s calls as the host answers

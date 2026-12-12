@@ -439,9 +439,9 @@ pictures on this disc). Metal's validation reports nothing on the main menu;
   a PC, and whether the main menu's New Island icon stands so far left there,
   are to be seen when it runs.
 - **pcrecomp**: `dinput.c` has `DIPROPAXISMODE_ABS` and `_REL` the wrong way
-  about, so this engine's mouse runs away. The fix is
-  `docs/patches/pcrecomp-dinput-axismode.patch`, sent upstream as
-  sp00nznet/pcrecomp 198: `app/pcrecomp.lock`'s commit does not have it yet.
+  about, so this engine's mouse runs away. Fixed upstream (sp00nznet/pcrecomp
+  #198, with #201 for `Acquire`'s `DI_NOEFFECT`); `app/pcrecomp.lock` has both
+  since 2026-12-12.
 - Next: the game's own entry.
 
 ### Phase 6 — sound, movies, input (1–2 weeks, alongside 5)
