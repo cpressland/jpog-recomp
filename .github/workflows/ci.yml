@@ -1,0 +1,62 @@
+# What can be checked with no game files: the tools compile and pass their
+# tests, and the host builds and starts against app/pcrecomp.lock's pcrecomp
+# (tools/test/host_build.sh), on Linux and on a Mac (the Metal renderer is
+# built only there).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Python and packages
+        run: |
+          uv venv .venv --python 3.12
+          uv pip install --python .venv/bin/python -r requirements.txt
+      - name: pcrecomp at the locked commit
+        run: &pcrecomp |
+          repo=$(sed -n 's/^repository=//p' app/pcrecomp.lock)
+          ref=$(sed -n 's/^ref=//p' app/pcrecomp.lock)
+          git init -q work/pcrecomp
+          git -C work/pcrecomp fetch -q --depth 1 "https://github.com/$repo" "$ref"
+          git -C work/pcrecomp checkout -q FETCH_HEAD
+          echo "PCRECOMP=$PWD/work/pcrecomp" >> "$GITHUB_ENV"
+      - name: The tools compile
+        run: git ls-files '*.py' | xargs .venv/bin/python -I -m py_compile
+      - name: The shell scripts parse
+        run: git ls-files '*.sh' | xargs shellcheck --severity=error
+      - name: The tools' tests
+        run: .venv/bin/python -I tools/test/test_tools.py
+      - name: The lift driver loads
+        run: .venv/bin/python run_lift.py --help
+
+  host:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: pcrecomp at the locked commit
+        run: *pcrecomp
+      - name: The build's needs (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qq -y ninja-build libsdl2-dev libsdl2-ttf-dev libavformat-dev libavcodec-dev libavutil-dev libswresample-dev libvorbis-dev
+      - name: The build's needs (macOS)
+        if: runner.os == 'macOS'
+        run: brew install --quiet ninja sdl2 sdl2_ttf ffmpeg libvorbis
+      - name: The host builds and starts
+        run: tools/test/host_build.sh
