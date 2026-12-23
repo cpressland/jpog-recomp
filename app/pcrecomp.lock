@@ -3,4 +3,4 @@
 # needs (DirectInput 8's device types, which Toshi's input needs to find the
 # mouse, are #270; the rest of the old jpog branch is #268 and #275-#281).
 repository=sp00nznet/pcrecomp
-ref=44e637c0e9f5b07e524992b7aab6c353dfb7642e
+ref=d549b49a1e1d51fc4d8bd835fcde5c45aa4faabe
