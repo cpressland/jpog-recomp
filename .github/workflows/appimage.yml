@@ -1,6 +1,6 @@
 # A tag v1.0.0 builds the AppImage for x86-64 and arm64
 # (app/linux/build-appimage.sh) on Ubuntu 22.04, for an old enough glibc, and
-# attaches both to that tag's release (release.yml makes it). Nothing of the
+# puts both on that tag's release (app/publish.sh). Nothing of the
 # game is in them. A pull request touching the AppImage runs the builds alone.
 name: appimage
 
@@ -75,18 +75,13 @@ jobs:
       GH_REPO: ${{ github.repository }}
       GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v5
+
       - uses: actions/download-artifact@v4
         with:
           pattern: appimage-*
           merge-multiple: true
           path: up
 
-      - name: Attach to the release
-        run: |
-          # release.yml makes the release; it can still be building the DMG.
-          for try in $(seq 60); do
-            gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && break
-            [ "$try" = 60 ] && { echo "no release $GITHUB_REF_NAME after 30 minutes" >&2; exit 1; }
-            sleep 30
-          done
-          gh release upload "$GITHUB_REF_NAME" up/*.AppImage --clobber
+      - name: Publish
+        run: app/publish.sh "Jurassic Park: Operation Genesis ${GITHUB_REF_NAME#v}" up/*.AppImage

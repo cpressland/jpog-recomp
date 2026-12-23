@@ -43,6 +43,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd build-app/release
-          gh release create "$GITHUB_REF_NAME" --title "Jurassic Park: Operation Genesis ${GITHUB_REF_NAME#v}" --generate-notes \
-            Jurassic-Park-Operation-Genesis-*.dmg Jurassic-Park-Operation-Genesis-*.zip \
-            Jurassic-Park-Operation-Genesis.dmg Jurassic-Park-Operation-Genesis.zip install.sh appcast.xml
+          ../../app/publish.sh --latest "Jurassic Park: Operation Genesis ${GITHUB_REF_NAME#v}" \
+            Jurassic-Park-Operation-Genesis-*.dmg Jurassic-Park-Operation-Genesis-*.zip Jurassic-Park-Operation-Genesis.dmg Jurassic-Park-Operation-Genesis.zip install.sh appcast.xml
