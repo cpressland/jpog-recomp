@@ -1,0 +1,32 @@
+# Each Monday: would this build with pcrecomp's main as it is today
+# (tools/test/pcrecomp_next.sh)? app/pcrecomp.lock stays as it is. A red run
+# says what moving the lock would meet, while the commits that did it are few.
+name: pcrecomp-next
+
+on:
+  schedule:
+    - cron: "29 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths: ["tools/test/pcrecomp_next.sh", "tools/test/lib.sh", ".github/workflows/pcrecomp-next.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  next:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: The build's needs
+        run: |
+          uv venv .venv --python 3.12
+          uv pip install --python .venv/bin/python -r requirements.txt
+          sudo apt-get update -qq
+          sudo apt-get install -qq -y ninja-build libsdl2-dev libsdl2-ttf-dev libavformat-dev libavcodec-dev libavutil-dev libswresample-dev libvorbis-dev
+      - name: Today's pcrecomp
+        shell: bash          # with pipefail, so tee does not hide a failure
+        run: |
+          { echo '```'; tools/test/pcrecomp_next.sh; code=$?; echo '```'; exit $code; } 2>&1 | tee "$GITHUB_STEP_SUMMARY"

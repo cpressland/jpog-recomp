@@ -191,6 +191,18 @@ together, so run it when the lock moves.
 The others need the game's files: `jpog --selftest`, and `models.py`,
 `terrain.py`, `gui.py` and `park.py` in `tools/test/` (The host, above).
 
+Before a tag, on a computer with the game, one command builds this checkout
+with the locked pcrecomp in `work/release-check` and tests it all: the two
+above, then it runs the selftest, the park, and every dialog, terrain and model (all without `SimJP.exe`: play the game itself by hand):
+
+```
+tools/test/release_check.sh GAME
+```
+
+Each Monday `.github/workflows/pcrecomp-next.yml` runs the checks that need no
+game on upstream pcrecomp's newest `main` (`tools/test/pcrecomp_next.sh`), so
+a change there that does not fit shows before the lock moves.
+
 ## License
 
 MIT for this repository's own code. Jurassic Park: Operation Genesis is
