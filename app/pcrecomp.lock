@@ -1,9 +1,6 @@
 # The pcrecomp a release builds with (.github/workflows/release.yml and the
-# Linux builds): cpressland/pcrecomp's branch jpog, upstream main (a23ba8b,
-# 2026-12-07) with the topic branches upstream has not merged yet (each off
-# upstream main): cncr's (eh32, VC6 _EH_prolog frames, static TLS, the screen
-# flip, system d3d8/dinput8, SetThreadName, 24-bit DCs, the audio tap) and
-# win32hle-dinput8-devices (DirectInput 8's device types, which Toshi's input
-# needs to find the mouse).
-repository=cpressland/pcrecomp
-ref=86d67f52f00498e47f64efc7f2ba579b886e179d
+# Linux builds): upstream main of 2026-12-23, which has everything this game
+# needs (DirectInput 8's device types, which Toshi's input needs to find the
+# mouse, are #270; the rest of the old jpog branch is #268 and #275-#281).
+repository=sp00nznet/pcrecomp
+ref=44e637c0e9f5b07e524992b7aab6c353dfb7642e
