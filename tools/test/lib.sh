@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # Shared by pcrecomp_next.sh and release_check.sh (the same file in each
 # recomp's repository): sourced, with OUT set, from the repository's top.
 UPSTREAM=https://github.com/sp00nznet/pcrecomp
