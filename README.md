@@ -174,6 +174,23 @@ as a front end on stl-recomp's Direct3D-9-on-Metal device, with the engine's
 fixed-function drawing generated as Metal shaders. See
 [docs/PLAN.md](docs/PLAN.md) for the whole survey and the phases.
 
+## Tests
+
+Two need no game files, and CI runs them on each pull request
+(`.github/workflows/ci.yml`):
+
+```
+.venv/bin/python -I tools/test/test_tools.py       # the tools, on made-up inputs (fixtures.py)
+PCRECOMP=../pcrecomp tools/test/host_build.sh      # the host, on a stand-in for the lifted code
+```
+
+`host_build.sh` is the real CMake build with no lifted functions: it shows
+that the host and `app/pcrecomp.lock`'s pcrecomp compile, link and start
+together, so run it when the lock moves.
+
+The others need the game's files: `jpog --selftest`, and `models.py`,
+`terrain.py`, `gui.py` and `park.py` in `tools/test/` (The host, above).
+
 ## License
 
 MIT for this repository's own code. Jurassic Park: Operation Genesis is
