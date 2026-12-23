@@ -32,6 +32,11 @@ jobs:
           echo "PCRECOMP=$PWD/work/pcrecomp" >> "$GITHUB_ENV"
       - name: The tools compile
         run: git ls-files '*.py' | xargs .venv/bin/python -I -m py_compile
+      - name: The workflows parse
+        run: |
+          for f in .github/workflows/*.yml; do
+            ruby -ryaml -e 'YAML.load_file(ARGV[0], aliases: true)' "$f" || { echo "::error::$f is not YAML"; exit 1; }
+          done
       - name: The shell scripts parse
         run: git ls-files '*.sh' | xargs shellcheck --severity=error
       - name: The tools' tests
