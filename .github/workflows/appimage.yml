@@ -84,4 +84,5 @@ jobs:
           path: up
 
       - name: Publish
-        run: app/publish.sh "Jurassic Park: Operation Genesis ${GITHUB_REF_NAME#v}" up/*.AppImage
+        run: |
+          app/publish.sh "Jurassic Park: Operation Genesis ${GITHUB_REF_NAME#v}" up/*.AppImage
